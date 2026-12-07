@@ -619,6 +619,7 @@ cmd_install() {
 		offer_start "$(installed_version || echo)"
 	fi
 }
+
 cmd_update() {
 	local force="" arch current
 	while [[ $# -gt 0 ]]; do
@@ -706,6 +707,7 @@ cmd_rollback() {
 	log "rolled back to kDrive $previous (${current:-unknown} is kept as previous)"
 	restart_kdrive "$previous"
 }
+
 # --- status / doctor (read-only) -----------------------------------------------
 PROBLEMS=0
 
@@ -915,6 +917,7 @@ cmd_doctor() {
 	doctor_checks
 	((PROBLEMS == 0))
 }
+
 # --- system / uninstall --------------------------------------------------------
 # sudo_write PATH < CONTENT: write a root-owned file (mode 644).
 sudo_write() {
