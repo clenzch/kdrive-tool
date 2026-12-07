@@ -55,6 +55,13 @@ c.commit()
 	[ ! -e "$OPT/kDrive.AppImage.new" ]
 }
 
+@test "the AppImage download gives up when the transfer stalls" {
+	serve_release 3.8.9.1 "$NEWER"
+	run "$KDRIVE_TOOL" update
+	[ "$status" -eq 0 ]
+	grep -- "--speed-limit 1024 --speed-time 60 -o $OPT/kDrive.AppImage.new" "$CURL_STUB_LOG"
+}
+
 @test "repeating update is a no-op" {
 	serve_release 3.8.9.1 "$NEWER"
 	"$KDRIVE_TOOL" update 2>/dev/null

@@ -10,7 +10,7 @@ while [[ $# -gt 0 ]]; do
 		out="$2"
 		shift
 		;;
-	--proto | --proto-redir | --max-time | --connect-timeout | --retry | -H | -w) shift ;;
+	--proto | --proto-redir | --max-time | --connect-timeout | --speed-limit | --speed-time | --retry | -H | -w) shift ;;
 	http://* | https://*) url="$1" ;;
 	esac
 	shift
