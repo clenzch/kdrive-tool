@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1] - 2026-12-07
+- `rollback` warns and asks before going back to an older kDrive. Infomaniak does not support running an older
+  version after a newer one has run (its database may have been upgraded). Without a terminal and without
+  `--yes` it changes nothing.
+- README: when rollback is safe, and a trademark notice (unofficial tool, no support from Infomaniak).
+
 ## [0.2.0] - 2026-12-07
 - `update` asks before a major kDrive upgrade (kDrive 4 is out for Windows and macOS). The new version may
   migrate kDrive's config, so a rollback may not work cleanly. `--yes` proceeds; without a terminal the
