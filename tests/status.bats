@@ -96,7 +96,8 @@ write_kdrive_entries() {
 	mkdir -p "$HOME/.applications" "$HOME/Downloads" "$HOME/.local/bin" "$HOME/.local/share/applications"
 	make_fake_appimage "$HOME/.applications/kDrive-3.8.7.1-amd64.AppImage"
 	make_fake_appimage "$HOME/Downloads/kDrive-3.8.5.2-amd64.AppImage"
-	touch "$HOME/.local/bin/kdrive-launch"
+	printf '#!/bin/sh\nexec "%s"\n' "$HOME/Applications/kDrive-3.8.2.6-amd64.AppImage" >"$HOME/.local/bin/my-kdrive"
+	printf '#!/bin/sh\necho unrelated\n' >"$HOME/.local/bin/other-script"
 	printf '[Desktop Entry]\nExec=%s\n' "$HOME/.applications/kDrive-3.8.2.6-amd64.AppImage" \
 		>"$HOME/.local/share/applications/appimagekit_x-kDrive.desktop"
 	touch "$KDRIVE_SYSROOT/etc/apparmor.d/home.u.Applications.kDrive-3.8.2.6-amd64.AppImage"
@@ -104,7 +105,9 @@ write_kdrive_entries() {
 	run "$KDRIVE_TOOL" status
 	[ "$status" -eq 0 ]
 	[ "$(grep -c '^\[info\] leftover' <<<"$output")" -eq 5 ]
-	[[ "$output" == *"leftover       $HOME/.local/bin/kdrive-launch"* ]]
+	[[ "$output" == *"leftover       $HOME/.local/bin/my-kdrive"* ]]
+	[[ "$output" != *"leftover       $HOME/.local/bin/other-script"* ]]
+	[[ "$output" != *"leftover       $HOME/.local/bin/kdrive-tool"* ]]
 	[[ "$output" != *"leftover       $KDRIVE_SYSROOT/etc/apparmor.d/kdrive-tool"* ]]
 	[ "$(tree_sum "$HOME")" = "$before" ]
 }
