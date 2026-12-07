@@ -20,13 +20,16 @@ against kDrive 3.8.7.1, 3.8.8.1 and 3.8.9.2 on Ubuntu 26.04 and against the
 - **kDrive's own updater on Linux only notifies** ("manual update available"). It never replaces the binary.
 - **No graceful quit from a script:** the binary has no `--quit` option. The server's SIGTERM handler is
   commented out upstream ("interferes with Sentry"), so SIGTERM would kill it mid-sync. The only graceful quit
-  is the tray menu.
+  is the tray menu. Infomaniak confirmed this and advised against `kill`; to update, download to a temporary
+  file and `mv` it over the AppImage, then restart ([desktop-kDrive#1317](https://github.com/Infomaniak/desktop-kDrive/issues/1317), 2026-08-09).
 - **Process layout:** the AppImage runtime (holds the squashfs mount), `AppRun.wrapped` (the sync server) and
   `kDrive_client` (GUI, started by the server). The client's environment has `APPIMAGE=<path>`, which tells
   which file kDrive was started from.
 - **State:** accounts and sync databases in `~/.config/kDrive/` (`.parms.db`, `.sync_*.db`, SQLite in WAL mode).
   Client settings are in `~/.config/com.infomaniak.drive.desktopclient/`. kDrive upgrades `.parms.db`
-  when a newer version starts, so an older binary may not read it cleanly afterwards.
+  when a newer version starts, so an older binary may not read it cleanly afterwards. Infomaniak states that
+  running an older version after a newer one is not supported ([desktop-kDrive#1317](https://github.com/Infomaniak/desktop-kDrive/issues/1317), 2026-08-03).
+  This is why `rollback` asks before going back to an older version.
 - **Ubuntu 24.04+** sets `kernel.apparmor_restrict_unprivileged_userns=1`. kDrive's embedded browser
   (login window) needs user namespaces, hence the AppArmor profile.
 

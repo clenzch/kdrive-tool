@@ -38,14 +38,18 @@ Before a **major** upgrade (for example 3.x to 4.x) `update` asks first: the new
 config, so rolling back afterwards may not work cleanly. Without a terminal it keeps the installed version;
 `kdrive-tool update --yes` installs it anyway.
 
-Something wrong with the new version? `kdrive-tool rollback` switches back to the previous one.
+**Rolling back** (`kdrive-tool rollback`) switches back to the previous version. Use it right after an update,
+before the new version has been started. Infomaniak does not support running an older kDrive after a newer one
+has run, because the newer one may have upgraded its database ([desktop-kDrive#1317](https://github.com/Infomaniak/desktop-kDrive/issues/1317)). `rollback` warns
+and asks before going back to an older version. If the new version has already run and misbehaves, contact
+Infomaniak support.
 
 ## Commands
 | Command | What it does |
 |---|---|
 | `install [--from FILE [--version V]] [--force] [--yes]` | Install the latest kDrive, or copy a local AppImage (`--from`, never moved). Also installs the tool to `~/.local/bin`, extracts the icon and adds the **Update kDrive** app entry. Safe to run again. |
 | `update [--yes] [--force]` | Install the latest version if it is newer, then offer to restart kDrive. Asks before a major upgrade. Never downgrades without `--force`. |
-| `rollback [--yes]` | Swap the active and previous version, then offer to restart kDrive. |
+| `rollback [--yes]` | Swap the active and previous version, then offer to restart kDrive. Asks first when going back to an older version (see [Updating](#updating)). |
 | `status` | Installed, previous and latest version; whether kDrive runs, and from which file; where kDrive's entries point; leftovers from manual installs. |
 | `doctor` | `status` plus prerequisites: libfuse2, keyring (secret service), tray icon extension, inotify limit, AppArmor. |
 | `system [--yes]` | Machine-wide setup via sudo, asking before each step (see below). |
@@ -95,8 +99,9 @@ Each step asks first, and only runs if needed:
   `gnome-shell-extension-appindicator`.
 - **Crash at start under Wayland:** try `QT_QPA_PLATFORM=xcb ~/.local/opt/kdrive/kDrive.AppImage`.
 - **Large syncs stop picking up changes:** the inotify limit is too low. Run `kdrive-tool system` (inotify step).
-- **kDrive misbehaves after an update:** `kdrive-tool rollback`. Config backups are in
-  `~/.local/state/kdrive-tool/backup/`.
+- **kDrive misbehaves after an update:** if the new version has not been started yet, `kdrive-tool rollback`.
+  Otherwise contact Infomaniak support (an older version after a newer one is not supported, see [Updating](#updating)).
+  Config backups from before each update are in `~/.local/state/kdrive-tool/backup/`.
 - **"another kdrive-tool is already running":** another `install`/`update`/`rollback`/`system`/`uninstall`
   is still open, for example an **Update kDrive** window waiting for Enter. Close it and retry.
 - **Log of everything the tool did:** `~/.local/state/kdrive-tool/log`.
@@ -121,5 +126,6 @@ How it works and why: [docs/DESIGN.md](docs/DESIGN.md). Rules and how to contrib
 ## License
 MIT, see [LICENSE](LICENSE).
 
-kDrive is a product of [Infomaniak](https://www.infomaniak.com). This project is an independent tool
-and is not affiliated with or endorsed by Infomaniak.
+kDrive is a trademark of Infomaniak Network SA. kdrive-tool is an unofficial, independent tool. It is not
+affiliated with or endorsed by [Infomaniak](https://www.infomaniak.com), and Infomaniak does not offer support
+for it: please report problems [here](https://github.com/clenzch/kdrive-tool/issues), not to Infomaniak support.
