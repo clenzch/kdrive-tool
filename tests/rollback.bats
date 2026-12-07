@@ -29,7 +29,7 @@ install_both() {
 
 @test "rollback swaps active and previous, including versions" {
 	install_both
-	run "$KDRIVE_TOOL" rollback
+	run "$KDRIVE_TOOL" rollback --yes
 	[ "$status" -eq 0 ]
 	cmp "$OPT/kDrive.AppImage" "$OLD"
 	cmp "$OPT/kDrive.AppImage.prev" "$NEWER"
@@ -40,12 +40,25 @@ install_both() {
 
 @test "rolling back twice restores the original state" {
 	install_both
-	"$KDRIVE_TOOL" rollback 2>/dev/null
+	"$KDRIVE_TOOL" rollback --yes 2>/dev/null
+	# Back to the newer version: no confirmation needed.
 	run "$KDRIVE_TOOL" rollback
 	[ "$status" -eq 0 ]
 	cmp "$OPT/kDrive.AppImage" "$NEWER"
 	cmp "$OPT/kDrive.AppImage.prev" "$OLD"
 	[ "$(cat "$OPT/VERSION")" = 3.8.9.1 ]
+}
+
+@test "rollback to an older version without --yes and terminal warns and changes nothing" {
+	install_both
+	run "$KDRIVE_TOOL" rollback
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"does not support running an older kDrive"* ]]
+	[[ "$output" == *"rollback: cancelled, nothing changed"* ]]
+	cmp "$OPT/kDrive.AppImage" "$NEWER"
+	cmp "$OPT/kDrive.AppImage.prev" "$OLD"
+	[ "$(cat "$OPT/VERSION")" = 3.8.9.1 ]
+	[ ! -e "$HOME/.local/state/kdrive-tool/backup" ]
 }
 
 @test "rollback refuses a corrupted previous AppImage" {
@@ -61,7 +74,7 @@ install_both() {
 	# State after "rename .prev over active": old active only in .swap, no .prev.
 	mv "$OPT/kDrive.AppImage" "$OPT/kDrive.AppImage.swap"
 	mv "$OPT/kDrive.AppImage.prev" "$OPT/kDrive.AppImage"
-	run "$KDRIVE_TOOL" rollback
+	run "$KDRIVE_TOOL" rollback --yes
 	[ "$status" -eq 0 ]
 	[ ! -e "$OPT/kDrive.AppImage.swap" ]
 	[ "$(find "$OPT" -name 'kDrive.AppImage*' | wc -l)" -eq 2 ]

@@ -684,6 +684,12 @@ cmd_rollback() {
 	previous=""
 	[[ -f "$PREV_VERSION_FILE" ]] && read -r previous <"$PREV_VERSION_FILE"
 	valid_version "$previous" || previous=unknown
+	# Infomaniak does not support an older kDrive after a newer one has run (its database
+	# may have been upgraded), so going back to an older or unknown version asks first.
+	if [[ "$previous" == unknown || -z "$current" ]] || version_gt "$current" "$previous"; then
+		notify "Infomaniak does not support running an older kDrive after a newer one has run: the newer version may have upgraded kDrive's database. Rolling back is safe only if kDrive ${current:-?} has not been started yet. Config backups from before each update: $BACKUP_DIR"
+		confirm "Roll back to kDrive $previous anyway?" || die "rollback: cancelled, nothing changed"
+	fi
 	backup_config
 	# Swap without the active path ever disappearing: keep the old active via a hard
 	# link, rename .prev over it, then move the link to .prev.
