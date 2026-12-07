@@ -1,7 +1,7 @@
 # Design notes
 
 Why `kdrive-tool` works the way it does, and the facts about kDrive it relies on. They were checked
-against kDrive 3.8.7.1 and 3.8.8.1 on Ubuntu 26.04 and against the
+against kDrive 3.8.7.1, 3.8.8.1 and 3.8.9.2 on Ubuntu 26.04 and against the
 [kDrive source](https://github.com/Infomaniak/desktop-kDrive). If kDrive changes, start here.
 
 ## Goals
@@ -29,6 +29,18 @@ against kDrive 3.8.7.1 and 3.8.8.1 on Ubuntu 26.04 and against the
   when a newer version starts, so an older binary may not read it cleanly afterwards.
 - **Ubuntu 24.04+** sets `kernel.apparmor_restrict_unprivileged_userns=1`. kDrive's embedded browser
   (login window) needs user namespaces, hence the AppArmor profile.
+
+### When kDrive 4 reaches Linux
+kDrive 4 was released for Windows and macOS in November 2026; Linux was still on 3.8.9.2 in December 2026.
+`update` asks before any major upgrade. Before relying on the tool with 4.x, re-check each fact above:
+- `drive/latest` still has `linux-amd64`/`linux-arm64` with `version` (`a.b.c.d`) and `downloadurl` on
+  `download.storage.infomaniak.com`, and the `.sha256` next to it;
+- the GUI process is still `kDrive_client` and has `APPIMAGE=` in its environment (`status`: `running`);
+- kDrive still rewrites its app entry and autostart entry to the path it was started from
+  (`status`: `app entry`, `autostart`);
+- config and DBs are still in `~/.config/kDrive/` and `~/.config/com.infomaniak.drive.desktopclient/`;
+- the icon is still at `usr/share/icons/hicolor/256x256/apps/` inside the AppImage;
+- the login window works with the AppArmor profile.
 
 ## Fixed path
 The AppImage always lives at `~/.local/opt/kdrive/kDrive.AppImage`, with `kDrive.AppImage.prev` and the

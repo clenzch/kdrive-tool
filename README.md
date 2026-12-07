@@ -13,9 +13,12 @@ autostart and the AppArmor profile then stay valid across updates.
 
 ## Quick start
 Requirements: Ubuntu 24.04 or newer (amd64 or arm64), `curl` and `python3` (`jq` is used if present).
+Tested by the author on Ubuntu 26.04 (amd64, GNOME). Reports from other versions and desktops are welcome
+([issues](https://github.com/clenzch/kdrive-tool/issues)).
 
 ```sh
-# get the single file `kdrive-tool` (clone this repo, or copy just that file), then:
+# download the single file `kdrive-tool` from the latest release (or clone this repo), then:
+chmod +x kdrive-tool
 ./kdrive-tool install       # download the latest kDrive, verify it, install the tool to ~/.local/bin
 kdrive-tool system          # optional, sudo, asks per step: libfuse2, keyring, AppArmor, inotify
 kdrive-tool doctor          # check everything
@@ -31,13 +34,17 @@ When kDrive says a new version is available, open **Update kDrive** from the app
 swaps the file in. Then it asks you to quit kDrive from its tray icon menu, and starts the new version
 once kDrive has exited. If kDrive is already up to date and not running, it offers to start it.
 
+Before a **major** upgrade (for example 3.x to 4.x) `update` asks first: the new version may migrate kDrive's
+config, so rolling back afterwards may not work cleanly. Without a terminal it keeps the installed version;
+`kdrive-tool update --yes` installs it anyway.
+
 Something wrong with the new version? `kdrive-tool rollback` switches back to the previous one.
 
 ## Commands
 | Command | What it does |
 |---|---|
 | `install [--from FILE [--version V]] [--force] [--yes]` | Install the latest kDrive, or copy a local AppImage (`--from`, never moved). Also installs the tool to `~/.local/bin`, extracts the icon and adds the **Update kDrive** app entry. Safe to run again. |
-| `update [--yes] [--force]` | Install the latest version if it is newer, then offer to restart kDrive. Never downgrades without `--force`. |
+| `update [--yes] [--force]` | Install the latest version if it is newer, then offer to restart kDrive. Asks before a major upgrade. Never downgrades without `--force`. |
 | `rollback [--yes]` | Swap the active and previous version, then offer to restart kDrive. |
 | `status` | Installed, previous and latest version; whether kDrive runs, and from which file; where kDrive's entries point; leftovers from manual installs. |
 | `doctor` | `status` plus prerequisites: libfuse2, keyring (secret service), tray icon extension, inotify limit, AppArmor. |
@@ -93,6 +100,12 @@ Each step asks first, and only runs if needed:
 - **"another kdrive-tool is already running":** another `install`/`update`/`rollback`/`system`/`uninstall`
   is still open, for example an **Update kDrive** window waiting for Enter. Close it and retry.
 - **Log of everything the tool did:** `~/.local/state/kdrive-tool/log`.
+- **Still stuck?** Open an [issue](https://github.com/clenzch/kdrive-tool/issues) with the output of
+  `kdrive-tool doctor` (see [CONTRIBUTING.md](CONTRIBUTING.md#reporting-a-problem)).
+
+## Uninstalling
+`kdrive-tool uninstall` removes the AppImage, the **Update kDrive** entry, the icon and the tool itself, and asks
+before removing the two `/etc` files from `system`. Accounts, config and synced files stay. See [Safety](#safety).
 
 ## Development
 The tool is the single file `kdrive-tool`. Everything else is tests and docs.
@@ -102,7 +115,8 @@ make check   # shellcheck + shfmt + bats
 ```
 Tests run with a throwaway `$HOME`, a fake `/etc` and `/proc/sys`, and stubs for `curl`, `sudo`, `pgrep`
 and others (`tests/stubs/`). They never touch the real machine or the network.
-How it works and why: [docs/DESIGN.md](docs/DESIGN.md). Coding conventions: [CLAUDE.md](CLAUDE.md).
+How it works and why: [docs/DESIGN.md](docs/DESIGN.md). Rules and how to contribute:
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 MIT, see [LICENSE](LICENSE).
