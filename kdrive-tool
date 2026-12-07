@@ -643,6 +643,13 @@ cmd_update() {
 		kdrive_running || offer_start "$current"
 		return 0
 	fi
+	if ((10#${LATEST_VERSION%%.*} > 10#${current%%.*})); then
+		notify "kDrive $LATEST_VERSION is a new major version. It may migrate kDrive's config on first start, so a rollback to $current may not read it cleanly (a config backup goes to $BACKUP_DIR first)."
+		if ! confirm "Install kDrive $LATEST_VERSION?"; then
+			log "kDrive $current kept; run '$PROG update --yes' to install $LATEST_VERSION"
+			return 0
+		fi
+	fi
 	log "updating kDrive $current -> $LATEST_VERSION"
 	download_and_verify "$LATEST_DOWNLOAD_URL" "$arch"
 	activate_new "$LATEST_VERSION"

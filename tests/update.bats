@@ -246,6 +246,30 @@ time.sleep(5)
 	[ ! -s "$NOTIFY_STUB_LOG" ]
 }
 
+@test "a major upgrade without --yes warns and keeps the installed version" {
+	MAJOR="$SRC/kDrive-4.0.4.2-amd64.AppImage"
+	make_fake_appimage "$MAJOR" 2097152 amd64 v4042
+	serve_release 4.0.4.2 "$MAJOR"
+	run "$KDRIVE_TOOL" update
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"4.0.4.2 is a new major version"* ]]
+	[[ "$output" == *"kDrive 3.8.8.1 kept"* ]]
+	cmp "$OPT/kDrive.AppImage" "$OLD"
+	[ ! -e "$OPT/kDrive.AppImage.new" ]
+	[[ "$(cat "$CURL_STUB_LOG")" != *"-o $OPT/kDrive.AppImage.new"* ]]
+}
+
+@test "a major upgrade with --yes installs the new version" {
+	MAJOR="$SRC/kDrive-4.0.4.2-amd64.AppImage"
+	make_fake_appimage "$MAJOR" 2097152 amd64 v4042
+	serve_release 4.0.4.2 "$MAJOR"
+	run "$KDRIVE_TOOL" update --yes
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"4.0.4.2 is a new major version"* ]]
+	cmp "$OPT/kDrive.AppImage" "$MAJOR"
+	[ "$(cat "$OPT/VERSION")" = 4.0.4.2 ]
+}
+
 @test "update rejects unknown options" {
 	run "$KDRIVE_TOOL" update --frobnicate
 	[ "$status" -ne 0 ]
