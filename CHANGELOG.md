@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-12-07
+- `update` asks before a major kDrive upgrade (kDrive 4 is out for Windows and macOS). The new version may
+  migrate kDrive's config, so a rollback may not work cleanly. `--yes` proceeds; without a terminal the
+  installed version is kept.
+- Downloads fail when the transfer stalls (below 1 KB/s for 60 s) instead of hanging.
+- `status` lists any launcher script in `~/.local/bin` that starts a `kDrive*.AppImage`, instead of one
+  hard-coded name.
+- Docs: CONTRIBUTING.md, uninstall section, "tested on", a checklist for when kDrive 4 reaches Linux.
+- CI: read-only token.
+
 ## [0.1.0] - 2026-10-12
 First version.
 
